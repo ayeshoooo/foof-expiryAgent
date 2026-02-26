@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Food Expiry Reminder Agent</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            text-align: center;
+            padding: 30px;
+        }
+        .box {
+            background: white;
+            width: 380px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input, select, button {
+            width: 90%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+        .item {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Smart Food Expiry Reminder Agent</h2>
+
+    <input type="text" id="food" placeholder="Food Name">
+    <input type="date" id="date">
+
+    <select id="alertDays">
+        <option value="1">Alert 1 day before</option>
+        <option value="2">Alert 2 days before</option>
+        <option value="3">Alert 3 days before</option>
+    </select>
+
+    <button onclick="addFood()">Add Food</button>
+
+    <div id="list"></div>
+</div>
+
+<script>
+let foods = JSON.parse(localStorage.getItem("foods")) || [];
+
+function addFood() {
+    let food = document.getElementById("food").value;
+    let date = document.getElementById("date").value;
+    let alertDays = parseInt(document.getElementById("alertDays").value);
+
+    if (!food || !date) return;
+
+    foods.push({ food, date, alertDays });
+    localStorage.setItem("foods", JSON.stringify(foods));
+    showFoods();
+}
+
+function showFoods() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    let today = new Date();
+
+    foods.forEach(item => {
+        let expiry = new Date(item.date);
+        let diff = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+
+        let status = "";
+        let color = "";
+
+        if (diff < 0) {
+            status = "EXPIRED ❌";
+            color = "red";
+        } else if (diff <= item.alertDays) {
+            status = "EXPIRING SOON ⚠️";
+            color = "orange";
+        } else {
+            status = "FRESH ✅";
+            color = "green";
+        }
+
+        list.innerHTML += `<div class="item" style="color:${color}">
+            ${item.food} → ${status}
+        </div>`;
+    });
+}
+
+showFoods();
+</script>
+
+</body>
+</html>
